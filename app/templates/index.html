@@ -1,0 +1,55 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Predicción PM2.5{% endblock %}
+
+{% block content %}
+<div class="prediction-form">
+    <h2>Predictor de Calidad del Aire</h2>
+    <p class="subtitle">Ingresa los valores de los contaminantes para predecir PM2.5</p>
+    
+    <form id="predictionForm">
+        <div class="form-group">
+            <label for="so2">SO2 - Dióxido de Azufre (μg/m):</label>
+            <input type="number" step="0.01" id="so2" name="so2" required placeholder="15.5" min="0">
+        </div>
+        
+        <div class="form-group">
+            <label for="no2">NO2 - Dióxido de Nitrógeno (μg/m):</label>
+            <input type="number" step="0.01" id="no2" name="no2" required placeholder="45.2" min="0">
+        </div>
+        
+        <div class="form-group">
+            <label for="rspm">RSPM - Material Particulado Respirable (μg/m):</label>
+            <input type="number" step="0.01" id="rspm" name="rspm" required placeholder="120.8" min="0">
+        </div>
+        
+        <div class="form-group">
+            <label for="spm">SPM - Material Particulado Total (μg/m):</label>
+            <input type="number" step="0.01" id="spm" name="spm" required placeholder="200.3" min="0">
+        </div>
+        
+        <button type="submit" class="btn-primary">Predecir</button>
+    </form>
+    
+    <div id="result" class="result-container" style="display: none;">
+        <h3>Resultado:</h3>
+        <div id="predictionResult"></div>
+    </div>
+    
+    <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>Procesando...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('result').style.display = 'none';
+    const features = [parseFloat(document.getElementById('so2').value),parseFloat(document.getElementById('no2').value),parseFloat(document.getElementById('rspm').value),parseFloat(document.getElementById('spm').value)];
+    try{const response=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({features:features})});const data=await response.json();document.getElementById('loading').style.display='none';const resultDiv=document.getElementById('result');const resultContent=document.getElementById('predictionResult');if(data.success){const p=data.prediction;resultContent.innerHTML='<div style="border-left:5px solid '+p.color+';padding:1.5rem;background:#f8f9fa;border-radius:8px;margin-top:1rem;"><h4 style="color:'+p.color+';margin-bottom:1rem;">PM2.5: '+p.pm25+' μg/m</h4><p style="color:'+p.color+';font-size:1.3rem;margin:0.5rem 0;"><strong>'+p.category+'</strong></p><p style="margin:1rem 0;color:#333;">'+p.description+'</p><hr style="margin:1rem 0;border:none;border-top:1px solid #ddd;"><p style="font-size:0.9rem;color:#666;"><strong>Valores ingresados:</strong><br>SO2: '+p.inputs.SO2+' μg/m | NO2: '+p.inputs.NO2+' μg/m | RSPM: '+p.inputs.RSPM+' μg/m | SPM: '+p.inputs.SPM+' μg/m</p></div>';resultDiv.style.display='block';}else{resultContent.innerHTML='<p class="error">'+data.error+'</p>';resultDiv.style.display='block';}}catch(error){document.getElementById('loading').style.display='none';document.getElementById('result').style.display='block';document.getElementById('predictionResult').innerHTML='<p class="error">Error: '+error.message+'</p>';}});
+</script>
+{% endblock %}

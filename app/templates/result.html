@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Resultado de la Predicción{% endblock %}
+
+{% block content %}
+<div class="result-page">
+    <h2>Resultado de la Predicción</h2>
+    <div class="result-container">
+        <p>Esta página mostrará los resultados detallados de tu predicción.</p>
+        <a href="{{ url_for('main.index') }}" class="btn-primary">← Volver al inicio</a>
+    </div>
+</div>
+{% endblock %}
